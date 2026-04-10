@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagram Audit — Sample Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blush: #F2D1D9;
+    --rose: #D4798A;
+    --deep-rose: #9E3A4C;
+    --midnight: #1A1225;
+    --charcoal: #2D2439;
+    --plum: #3D2E50;
+    --cream: #FFF8F3;
+    --gold: #D4A853;
+    --mint: #7ECBB1;
+    --coral: #E8836B;
+    --lavender: #C3A6D9;
+    --text-primary: #F5EFE8;
+    --text-muted: #9B8FA8;
+    --card-bg: rgba(45, 36, 57, 0.6);
+    --card-border: rgba(212, 121, 138, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--midnight);
+    color: var(--text-primary);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  .noise {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .glow-orb {
+    position: fixed;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.12;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .glow-orb.pink { background: var(--rose); top: -200px; right: -100px; }
+  .glow-orb.purple { background: var(--lavender); bottom: 20%; left: -200px; }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    padding: 60px 0 40px;
+    text-align: center;
+    position: relative;
+  }
+  header::after {
+    content: '';
+    display: block;
+    width: 80px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--rose), transparent);
+    margin: 30px auto 0;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--rose);
+    border: 1px solid var(--card-border);
+    padding: 6px 18px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    font-weight: 500;
+  }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, var(--cream), var(--blush));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle {
+    font-size: 15px;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  /* Example banner */
+  .example-banner {
+    background: rgba(212, 168, 83, 0.08);
+    border: 1px solid rgba(212, 168, 83, 0.25);
+    border-radius: 12px;
+    padding: 16px 24px;
+    margin: 0 0 40px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .example-banner-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .example-banner p {
+    font-size: 13px;
+    color: var(--gold);
+    line-height: 1.65;
+  }
+  .example-banner strong {
+    color: #e8c46a;
+    font-weight: 600;
+  }
+
+  /* Section titles */
+  .section {
+    margin: 56px 0 28px;
+  }
+  .section-number {
+    font-size: 11px;
+    color: var(--rose);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 700;
+    color: var(--cream);
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(20px);
+    transition: border-color 0.3s;
+  }
+  .card:hover {
+    border-color: rgba(212, 121, 138, 0.3);
+  }
+
+  /* Metric grid */
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .metric-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 22px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--rose), transparent);
+  }
+  .metric-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .metric-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--cream);
+  }
+  .metric-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* Severity badges */
+  .severity {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+  .severity.critical { background: rgba(232, 131, 107, 0.15); color: var(--coral); border: 1px solid rgba(232, 131, 107, 0.3); }
+  .severity.warning { background: rgba(212, 168, 83, 0.15); color: var(--gold); border: 1px solid rgba(212, 168, 83, 0.3); }
+  .severity.positive { background: rgba(126, 203, 177, 0.15); color: var(--mint); border: 1px solid rgba(126, 203, 177, 0.3); }
+
+  /* Content table */
+  .content-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 16px;
+  }
+  .content-table th {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--card-border);
+    font-weight: 600;
+  }
+  .content-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text-primary);
+    vertical-align: top;
+  }
+  .content-table tr:hover td {
+    background: rgba(212, 121, 138, 0.04);
+  }
+  .hook-preview {
+    max-width: 260px;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* Bar chart */
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    height: 160px;
+    padding: 16px 0;
+  }
+  .bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .bar {
+    width: 100%;
+    max-width: 60px;
+    border-radius: 8px 8px 4px 4px;
+    min-height: 4px;
+    transition: height 0.6s ease;
+  }
+  .bar-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+  .bar-value {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--cream);
+  }
+
+  /* Audience row */
+  .audience-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 640px) {
+    .audience-row { grid-template-columns: 1fr; }
+  }
+  .demo-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .demo-label {
+    width: 56px;
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .demo-track {
+    flex: 1;
+    height: 8px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .demo-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s ease;
+  }
+  .demo-pct {
+    width: 40px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--cream);
+  }
+
+  /* Finding blocks */
+  .finding {
+    padding: 20px 24px;
+    border-left: 3px solid var(--rose);
+    background: rgba(212, 121, 138, 0.04);
+    border-radius: 0 12px 12px 0;
+    margin-bottom: 16px;
+  }
+  .finding h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--cream);
+  }
+  .finding p {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  /* Action plan */
+  .action-item {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 24px;
+    align-items: flex-start;
+  }
+  .action-num {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--deep-rose), var(--rose));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: white;
+    flex-shrink: 0;
+  }
+  .action-body h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--cream);
+    margin-bottom: 4px;
+  }
+  .action-body p {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+  .action-tag {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 12px;
+    margin-top: 8px;
+    font-weight: 600;
+  }
+  .tag-now { background: rgba(232, 131, 107, 0.15); color: var(--coral); }
+  .tag-soon { background: rgba(212, 168, 83, 0.15); color: var(--gold); }
+  .tag-later { background: rgba(126, 203, 177, 0.15); color: var(--mint); }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 60px 0 40px;
+    color: var(--text-muted);
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  footer span { color: var(--rose); }
+
+  /* Scroll animation */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="glow-orb pink"></div>
+<div class="glow-orb purple"></div>
+
+<div class="container">
+  <header>
+    <div class="badge">Instagram Account Audit</div>
+    <h1>Sample Audit Report</h1>
+    <p class="subtitle">Anonymous Creator Account · Deep Performance Audit · April 2026</p>
+  </header>
+
+  <!-- Example banner -->
+  <div class="example-banner fade-in">
+    <div class="example-banner-icon">✦</div>
+    <p><strong>This is a real audit example.</strong> The data, metrics, and recommendations below are genuine — generated using Claude AI + Windsor.ai analytics. Account details have been anonymised. Want one like this for your own account? Read the full guide above ↑</p>
+  </div>
+
+  <!-- ========== 1. PERFORMANCE OVERVIEW ========== -->
+  <div class="section fade-in">
+    <div class="section-number">01</div>
+    <div class="section-title">Performance Overview</div>
+  </div>
+
+  <div class="metric-grid fade-in">
+    <div class="metric-card">
+      <div class="metric-label">Followers</div>
+      <div class="metric-value">1,029</div>
+      <div class="metric-note">+4 net in last 30 days</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Total Posts</div>
+      <div class="metric-value">6</div>
+      <div class="metric-note">All Reels format</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Following</div>
+      <div class="metric-value">197</div>
+      <div class="metric-note">5.2 : 1 follower ratio</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">30-Day Reach</div>
+      <div class="metric-value">~3</div>
+      <div class="metric-note severity critical" style="padding:2px 8px; font-size:10px;">Near Zero</div>
+    </div>
+  </div>
+
+  <div class="card fade-in">
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+      <span class="severity critical">Critical</span>
+      <span style="font-size:14px; font-weight:600; color:var(--cream);">Account is effectively dormant</span>
+    </div>
+    <p style="font-size:14px; color:var(--text-muted); line-height:1.75;">
+      With 1,029 followers but only 6 published posts and essentially zero reach, engagement, or profile visits in the last 30 days, this account is in a <strong style="color:var(--coral);">hibernation state</strong>. Instagram's algorithm has deprioritized content distribution because there has been no publishing activity for months. The last post was in June 2025 — a gap of roughly 10 months. Before that, there was a cluster of 4 posts in February 2025, then nothing until June. This intermittent activity pattern is the single biggest issue holding this account back.
+    </p>
+  </div>
+
+  <!-- ========== 2. CONTENT PERFORMANCE ========== -->
+  <div class="section fade-in">
+    <div class="section-number">02</div>
+    <div class="section-title">Content Performance Breakdown</div>
+  </div>
+
+  <div class="card fade-in" style="overflow-x:auto;">
+    <table class="content-table">
+      <thead>
+        <tr>
+          <th>Post</th>
+          <th>Views</th>
+          <th>Reach</th>
+          <th>Eng.</th>
+          <th>Saves</th>
+          <th>Avg Watch</th>
+          <th>Eng Rate</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><div class="hook-preview">"Your portfolio should do more than just look good—it should get you clients ✨" <br><em style="color:var(--rose);">Feb 13</em></div></td>
+          <td>361</td>
+          <td>264</td>
+          <td>13</td>
+          <td>3</td>
+          <td>4.3s</td>
+          <td style="color:var(--mint); font-weight:600;">4.9%</td>
+        </tr>
+        <tr>
+          <td><div class="hook-preview">"Because your portfolio should look just as good as your content ✨" <br><em style="color:var(--rose);">Feb 19</em></div></td>
+          <td>404</td>
+          <td>295</td>
+          <td>8</td>
+          <td>1</td>
+          <td>3.5s</td>
+          <td style="color:var(--mint); font-weight:600;">2.7%</td>
+        </tr>
+        <tr>
+          <td><div class="hook-preview">"Your next client audit? Basically done already. ✨" <br><em style="color:var(--rose);">Jun 12</em></div></td>
+          <td>130</td>
+          <td>86</td>
+          <td>10</td>
+          <td>3</td>
+          <td>11.5s</td>
+          <td style="color:var(--mint); font-weight:600;">11.6%</td>
+        </tr>
+        <tr>
+          <td><div class="hook-preview">"Pretty, professional and client approved ✨" <br><em style="color:var(--rose);">Feb 13</em></div></td>
+          <td>21</td>
+          <td>11</td>
+          <td>0</td>
+          <td>0</td>
+          <td>9.2s</td>
+          <td style="color:var(--coral); font-weight:600;">0.0%</td>
+        </tr>
+        <tr>
+          <td><div class="hook-preview">"Your portfolio should do more than just look good..." (variant) <br><em style="color:var(--rose);">Feb 13</em></div></td>
+          <td>5</td>
+          <td>5</td>
+          <td>0</td>
+          <td>0</td>
+          <td>6.9s</td>
+          <td style="color:var(--coral); font-weight:600;">0.0%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card fade-in">
+    <h4 style="font-family:'Playfair Display',serif; font-size:17px; margin-bottom:14px; color:var(--cream);">Key Content Findings</h4>
+
+    <div class="finding">
+      <h4>🏆 The audit template Reel is the best performer by far</h4>
+      <p>At 11.6% engagement rate with an 11.5-second average watch time, the Social Media Audit Template post dramatically outperformed everything else. The audience responds to <strong style="color:var(--cream);">practical, ready-to-use tools</strong> far more than aesthetic showcase content. 3 saves on just 86 reach is exceptional — that's a 3.5% save rate, which signals high purchase intent.</p>
+    </div>
+
+    <div class="finding">
+      <h4>⚠️ Three near-identical Reels posted on the same day</h4>
+      <p>On Feb 13, three Reels went live within about 30 minutes, all promoting the same product with very similar captions. Instagram's algorithm likely suppressed the 2nd and 3rd (21 views and 5 views respectively, vs. 361 for the first). Posting multiple similar pieces back-to-back cannibalizes your own reach and signals low content variety to the algorithm.</p>
+    </div>
+
+    <div class="finding">
+      <h4>📊 100% Reels, 100% product-focused</h4>
+      <p>Every single post is a product promotion Reel. There is zero educational content, zero personality-driven content, zero community-building content. This means the content flywheel has no "top of funnel" — nothing to attract new followers who don't already know the brand. Only speaking to the conversion stage and missing the discovery stage entirely.</p>
+    </div>
+  </div>
+
+  <!-- ========== 3. AUDIENCE BEHAVIOR ========== -->
+  <div class="section fade-in">
+    <div class="section-number">03</div>
+    <div class="section-title">Audience Behavior Insights</div>
+  </div>
+
+  <div class="audience-row fade-in">
+    <div class="card">
+      <h4 style="font-size:13px; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted); margin-bottom:16px;">Age Distribution</h4>
+      <div class="demo-bar">
+        <div class="demo-label">18–24</div>
+        <div class="demo-track"><div class="demo-fill" style="width:14.6%; background:var(--lavender);"></div></div>
+        <div class="demo-pct">14.6%</div>
+      </div>
+      <div class="demo-bar">
+        <div class="demo-label">25–34</div>
+        <div class="demo-track"><div class="demo-fill" style="width:56.6%; background:var(--rose);"></div></div>
+        <div class="demo-pct">56.6%</div>
+      </div>
+      <div class="demo-bar">
+        <div class="demo-label">35–44</div>
+        <div class="demo-track"><div class="demo-fill" style="width:19.4%; background:var(--gold);"></div></div>
+        <div class="demo-pct">19.4%</div>
+      </div>
+      <div class="demo-bar">
+        <div class="demo-label">45–54</div>
+        <div class="demo-track"><div class="demo-fill" style="width:6.2%; background:var(--mint);"></div></div>
+        <div class="demo-pct">6.2%</div>
+      </div>
+      <div class="demo-bar">
+        <div class="demo-label">55+</div>
+        <div class="demo-track"><div class="demo-fill" style="width:3%; background:var(--text-muted);"></div></div>
+        <div class="demo-pct">3.0%</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4 style="font-size:13px; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted); margin-bottom:16px;">Gender & Geography</h4>
+      <div style="display:flex; gap:20px; margin-bottom:20px;">
+        <div style="text-align:center; flex:1;">
+          <div style="font-size:28px; font-family:'Playfair Display',serif; font-weight:700; color:var(--blush);">51.2%</div>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Female</div>
+        </div>
+        <div style="text-align:center; flex:1;">
+          <div style="font-size:28px; font-family:'Playfair Display',serif; font-weight:700; color:var(--lavender);">23.2%</div>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Male</div>
+        </div>
+        <div style="text-align:center; flex:1;">
+          <div style="font-size:28px; font-family:'Playfair Display',serif; font-weight:700; color:var(--text-muted);">25.6%</div>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Unknown</div>
+        </div>
+      </div>
+      <h4 style="font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted); margin-bottom:10px;">Top Countries</h4>
+      <div class="demo-bar">
+        <div class="demo-label">🇮🇪 Ireland</div>
+        <div class="demo-track"><div class="demo-fill" style="width:58%; background:var(--mint);"></div></div>
+        <div class="demo-pct">58.3%</div>
+      </div>
+      <div class="demo-bar">
+        <div class="demo-label">🇮🇷 Iran</div>
+        <div class="demo-track"><div class="demo-fill" style="width:9.6%; background:var(--gold);"></div></div>
+        <div class="demo-pct">9.6%</div>
+      </div>
+      <div class="demo-bar">
+        <div class="demo-label">🇬🇧 UK</div>
+        <div class="demo-track"><div class="demo-fill" style="width:6.3%; background:var(--lavender);"></div></div>
+        <div class="demo-pct">6.3%</div>
+      </div>
+      <div class="demo-bar">
+        <div class="demo-label">🇧🇷 Brazil</div>
+        <div class="demo-track"><div class="demo-fill" style="width:4.9%; background:var(--coral);"></div></div>
+        <div class="demo-pct">4.9%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card fade-in">
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+      <span class="severity warning">Warning</span>
+      <span style="font-size:14px; font-weight:600; color:var(--cream);">Audience composition may be partially inflated</span>
+    </div>
+    <p style="font-size:14px; color:var(--text-muted); line-height:1.75;">
+      The core audience — women aged 25–34 in Ireland — is well-aligned with the niche of content creator tips and digital templates. However, 9.6% of followers from Iran and 25.6% unknown gender suggests some portion of the follower base may be non-organic or bot-adjacent. With 1,029 followers but near-zero engagement in the last 30 days, the <strong style="color:var(--cream);">true active audience is likely only 50–100 people</strong>. The rest are dormant or low-quality follows.
+    </p>
+  </div>
+
+  <!-- ========== 4. POSITIONING & BRANDING ========== -->
+  <div class="section fade-in">
+    <div class="section-number">04</div>
+    <div class="section-title">Positioning & Branding Evaluation</div>
+  </div>
+
+  <div class="card fade-in">
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px;">
+      <div>
+        <h4 style="font-size:13px; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted); margin-bottom:12px;">Current Bio</h4>
+        <div style="background:rgba(0,0,0,0.3); padding:16px; border-radius:10px; font-size:14px; line-height:1.8;">
+          ✨ The essential community for your social media success<br>
+          🎀 Create scroll-stopping content to grow your audience FAST 📲
+        </div>
+      </div>
+      <div>
+        <h4 style="font-size:13px; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted); margin-bottom:12px;">Assessment</h4>
+        <div style="font-size:14px; color:var(--text-muted); line-height:1.8;">
+          <p style="margin-bottom:10px;">The bio promises a <em>community</em>, but there are only 6 posts and no community infrastructure visible. It says "scroll-stopping content" but the account isn't consistently posting any content. There's a credibility gap between the promise and the reality.</p>
+          <p>The display name is SEO-smart but very generic — it doesn't differentiate from thousands of similar accounts.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="finding fade-in">
+    <h4>Identity Crisis: Product shop or personal brand?</h4>
+    <p>Every post sells a template. The bio promises community and education. The branding is polished with a distinct aesthetic. But there's no face, no story, no personality, no educational value content. A personal brand in this niche without a human presence will struggle to build the trust required for people to buy digital products. Top competitor accounts in this space all lead with education and personality, then monetize through products as a secondary layer.</p>
+  </div>
+
+  <!-- ========== 5. GROWTH BOTTLENECKS ========== -->
+  <div class="section fade-in">
+    <div class="section-number">05</div>
+    <div class="section-title">Growth Bottlenecks</div>
+  </div>
+
+  <div class="card fade-in">
+    <div style="display:grid; gap:16px;">
+      <div style="display:flex; gap:16px; align-items:flex-start;">
+        <span class="severity critical" style="flex-shrink:0; margin-top:2px;">1</span>
+        <div>
+          <div style="font-weight:600; color:var(--cream); margin-bottom:4px;">Zero posting consistency</div>
+          <div style="font-size:13px; color:var(--text-muted);">6 posts total, with a 10-month gap between the last two batches. Instagram requires minimum 3–5 posts/week to maintain algorithmic distribution. Posting roughly 0.5 posts/month.</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:16px; align-items:flex-start;">
+        <span class="severity critical" style="flex-shrink:0; margin-top:2px;">2</span>
+        <div>
+          <div style="font-weight:600; color:var(--cream); margin-bottom:4px;">No content variety or funnel structure</div>
+          <div style="font-size:13px; color:var(--text-muted);">100% of content is bottom-of-funnel product promotion. There's nothing to attract, educate, or nurture an audience. No carousel breakdowns, no tips, no relatable creator content, no trending audio hooks.</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:16px; align-items:flex-start;">
+        <span class="severity critical" style="flex-shrink:0; margin-top:2px;">3</span>
+        <div>
+          <div style="font-weight:600; color:var(--cream); margin-bottom:4px;">Algorithm has fully deprioritized this account</div>
+          <div style="font-size:13px; color:var(--text-muted);">30-day reach of ~3 accounts (from a base of 1,029 followers) means Instagram isn't showing content to anyone — not even existing followers. Rebuilding will require a sustained publishing sprint to re-signal activity.</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:16px; align-items:flex-start;">
+        <span class="severity warning" style="flex-shrink:0; margin-top:2px;">4</span>
+        <div>
+          <div style="font-weight:600; color:var(--cream); margin-bottom:4px;">No link-in-bio conversions</div>
+          <div style="font-size:13px; color:var(--text-muted);">Zero website clicks and zero profile link taps in 30 days. Even with a website and Etsy store linked, nobody is being driven there because nobody is seeing any content.</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:16px; align-items:flex-start;">
+        <span class="severity warning" style="flex-shrink:0; margin-top:2px;">5</span>
+        <div>
+          <div style="font-weight:600; color:var(--cream); margin-bottom:4px;">Follower quality concerns</div>
+          <div style="font-size:13px; color:var(--text-muted);">Disproportionate followers from countries outside the target market for an English-language content creator brand suggests some non-organic follower acquisition. This dilutes engagement rates and confuses the algorithm's audience targeting.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 6. MONETIZATION ========== -->
+  <div class="section fade-in">
+    <div class="section-number">06</div>
+    <div class="section-title">Monetization Opportunities</div>
+  </div>
+
+  <div class="card fade-in">
+    <div class="finding" style="border-color: var(--mint);">
+      <h4 style="color:var(--mint);">✅ The product is actually good — the data proves it</h4>
+      <p>The audit template Reel hit an 11.6% engagement rate and 3.5% save rate on minimal reach. People who see the product want to save it, which is a strong buying signal. The problem isn't product quality — it's that almost nobody is seeing it. If reach can be 10x'd through consistent content, there's a product that will convert.</p>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-top:16px;">
+      <div style="background:rgba(0,0,0,0.2); padding:20px; border-radius:12px;">
+        <div style="font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold); margin-bottom:8px;">Immediate Revenue Path</div>
+        <div style="font-size:14px; color:var(--text-muted); line-height:1.7;">
+          Digital templates are the right product for this niche. But a content engine that generates 5,000+ reach/week is needed before this converts reliably. Current path: ~$0/month from Instagram.
+        </div>
+      </div>
+      <div style="background:rgba(0,0,0,0.2); padding:20px; border-radius:12px;">
+        <div style="font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--lavender); margin-bottom:8px;">Unlock After 5K Followers</div>
+        <div style="font-size:14px; color:var(--text-muted); line-height:1.7;">
+          At 5K+ engaged followers with consistent content: brand partnerships with SaaS tools, paid community/membership, mini-courses, and affiliate revenue from recommended tools.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 7. ACTION PLAN ========== -->
+  <div class="section fade-in">
+    <div class="section-number">07</div>
+    <div class="section-title">Strategic Action Plan</div>
+  </div>
+
+  <div class="card fade-in">
+    <p style="font-size:14px; color:var(--text-muted); margin-bottom:24px; line-height:1.7;">
+      These are ranked by impact and urgency. The first three are non-negotiable for this account to work.
+    </p>
+
+    <div class="action-item">
+      <div class="action-num">1</div>
+      <div class="action-body">
+        <h4>Commit to 4–5 Reels per week for 90 days straight</h4>
+        <p>This is the only way to re-activate algorithmic distribution. Batch-create content weekly: film 5 short-form videos in one session, edit and schedule across the week. Use a mix of talking head, text overlay, and screen recordings. No month-long gaps. Consistency is the #1 unlock.</p>
+        <span class="action-tag tag-now">Start This Week</span>
+      </div>
+    </div>
+
+    <div class="action-item">
+      <div class="action-num">2</div>
+      <div class="action-body">
+        <h4>Restructure content into a 70/20/10 split</h4>
+        <p><strong style="color:var(--cream);">70% value-first educational content</strong> — tips, mistakes to avoid, how-tos, "what I'd do differently" takes. This is the discovery engine. <strong style="color:var(--cream);">20% personality & relatability</strong> — day-in-the-life, behind the scenes, hot takes, creator struggles. This builds connection. <strong style="color:var(--cream);">10% product promotion</strong> — showcases, results, "grab the link" CTAs. This converts. Currently at 0/0/100 — that's inverted.</p>
+        <span class="action-tag tag-now">Start This Week</span>
+      </div>
+    </div>
+
+    <div class="action-item">
+      <div class="action-num">3</div>
+      <div class="action-body">
+        <h4>Rewrite the bio to match reality and build trust</h4>
+        <p>Drop any community claims that don't yet exist. Instead, lead with a specific outcome: who you help + what transformation you deliver. Clear, credible, action-oriented — and honest about the current stage of the brand.</p>
+        <span class="action-tag tag-now">Start This Week</span>
+      </div>
+    </div>
+
+    <div class="action-item">
+      <div class="action-num">4</div>
+      <div class="action-body">
+        <h4>Double down on audit/tool content — it's the unfair advantage</h4>
+        <p>The audit template Reel outperformed everything 2–4x on engagement rate. Create a content series around it: "How to audit a client's Instagram in 30 minutes," "5 things I check in every social media audit," "What a $500 audit actually looks like." Then soft-CTA to the template. Education → trust → sale.</p>
+        <span class="action-tag tag-soon">Month 1–2</span>
+      </div>
+    </div>
+
+    <div class="action-item">
+      <div class="action-num">5</div>
+      <div class="action-body">
+        <h4>Add carousel posts and static content to the mix</h4>
+        <p>Reels drive discovery, but carousels drive saves and shares — the two most valuable engagement signals for building authority. Create "swipeable guides" like "10-point social media audit checklist." These have longer shelf lives and get recommended in Explore for weeks.</p>
+        <span class="action-tag tag-soon">Month 1–2</span>
+      </div>
+    </div>
+
+    <div class="action-item">
+      <div class="action-num">6</div>
+      <div class="action-body">
+        <h4>Use Stories daily to stay top-of-feed with existing followers</h4>
+        <p>Stories don't get you discovered, but they keep existing followers warm and engaged. Quick polls, behind-the-scenes of making templates, reposts of customer screenshots. This re-activates dormant followers and trains the algorithm to show feed posts too.</p>
+        <span class="action-tag tag-soon">Month 1–2</span>
+      </div>
+    </div>
+
+    <div class="action-item">
+      <div class="action-num">7</div>
+      <div class="action-body">
+        <h4>Build an email list via a free lead magnet</h4>
+        <p>Create one free mini-template or checklist (e.g., "Free Social Media Audit Checklist — 15 things to check before your next client call"). Gate it behind an email signup. Mention it in every Reel CTA. This decouples revenue from Instagram's algorithm and creates a direct sales channel.</p>
+        <span class="action-tag tag-later">Month 2–3</span>
+      </div>
+    </div>
+  </div>
+
+  <footer class="fade-in">
+    Sample audit report · <span>Anonymised for publication</span> · April 2026 · Data sourced via Windsor.ai + Claude AI
+  </footer>
+</div>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
